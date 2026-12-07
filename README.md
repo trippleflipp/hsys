@@ -57,3 +57,21 @@ cd tools/benchmark-plot
 python complexity_chart.py -j ../../work3/results.json
 python speedup_chart.py -j ../../work3/results.json -r BM_MatMulNaive -t BM_MatMulShmem --baseline
 ```
+
+# Работа 4. Умножение матриц на тензорных ядрах (WMMA)
+
+Кёрнел `kernel_matmul_wmma` (CUDA WMMA, half с накоплением во float), стратегия `WmmaMatMul`
+используется по умолчанию для `Matrix<half>`. Размеры матриц должны быть кратны 16.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+
+ctest --test-dir build --output-on-failure
+
+./build/work4/benchmarks/bench_matmul_wmma --benchmark_out=work4/results.json --benchmark_out_format=json
+
+cd tools/benchmark-plot
+python complexity_chart.py -j ../../work4/results.json
+python speedup_chart.py -j ../../work4/results.json -r BM_MatMulShmem -t BM_MatMulWmma --baseline
+```
