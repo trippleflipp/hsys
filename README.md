@@ -39,3 +39,21 @@ cd tools/benchmark-plot
 python complexity_chart.py -j ../../work2/results.json
 python speedup_chart.py -j ../../work2/results.json -r BM_MatMulEigen -t BM_MatMulGPU --baseline
 ```
+
+# Работа 3. Умножение матриц с разделяемой памятью
+
+Кёрнел `kernel_matmul_shmem` (блочный алгоритм, плитки 16 x 16 в разделяемой памяти),
+`operator*` со стратегией умножения (`ShmemMatMul` по умолчанию, `NaiveMatMul` из работы 2).
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+
+ctest --test-dir build --output-on-failure
+
+./build/work3/benchmarks/bench_matmul_shmem --benchmark_out=work3/results.json --benchmark_out_format=json
+
+cd tools/benchmark-plot
+python complexity_chart.py -j ../../work3/results.json
+python speedup_chart.py -j ../../work3/results.json -r BM_MatMulNaive -t BM_MatMulShmem --baseline
+```
