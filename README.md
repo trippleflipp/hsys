@@ -75,3 +75,23 @@ cd tools/benchmark-plot
 python complexity_chart.py -j ../../work4/results.json
 python speedup_chart.py -j ../../work4/results.json -r BM_MatMulShmem -t BM_MatMulWmma --baseline
 ```
+
+# Работа 5. Редукция вектора
+
+Кёрнелы `kernel_vecred_nobr` (сумма блока деревом в разделяемой памяти) и `kernel_vecred_br`
+(сумма внутри варпа через `__shfl_down_sync`), двухпроходная редукция.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+
+ctest --test-dir build --output-on-failure
+
+# самый большой размер (8 * 2^28 float) занимает 8 ГиБ видеопамяти;
+# если памяти не хватит, этот замер будет пропущен с сообщением об ошибке
+./build/work5/benchmarks/bench_vecred --benchmark_out=work5/results.json --benchmark_out_format=json
+
+cd tools/benchmark-plot
+python complexity_chart.py -j ../../work5/results.json
+python speedup_chart.py -j ../../work5/results.json -r BM_VecRedNoBroadcast -t BM_VecRedBroadcast --baseline
+```
